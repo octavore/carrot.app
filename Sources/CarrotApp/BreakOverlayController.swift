@@ -35,6 +35,7 @@ final class BreakOverlayController {
           scheduler: scheduler,
           media: media,
           onSkip: { scheduler.skipBreak() },
+          onPause: { scheduler.skipAndPauseBreaks() },
           onSnooze: { scheduler.snoozeBreak() },
           onDismiss: { scheduler.skipBreak() }
         )

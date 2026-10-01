@@ -4,9 +4,12 @@ struct BreakOverlayView: View {
   @ObservedObject var scheduler: BreakScheduler
   @ObservedObject var media: MediaController
   let onSkip: () -> Void
+  let onPause: () -> Void
   let onSnooze: () -> Void
   let onDismiss: () -> Void
 
+  @State private var optionHeld = false
+  @State private var flagsMonitor: Any?
   @State private var hasAppeared = false
   @State private var checkmarkScale: CGFloat = 0.7
   @State private var checkmarkOpacity: Double = 0
@@ -60,7 +63,20 @@ struct BreakOverlayView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .onAppear { hasAppeared = true }
+    .onAppear {
+      hasAppeared = true
+      optionHeld = NSEvent.modifierFlags.contains(.option)
+      flagsMonitor = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { event in
+        optionHeld = event.modifierFlags.contains(.option)
+        return event
+      }
+    }
+    .onDisappear {
+      if let flagsMonitor {
+        NSEvent.removeMonitor(flagsMonitor)
+        self.flagsMonitor = nil
+      }
+    }
     .onChange(of: scheduler.breakFinished) { _, finished in
       if finished {
         playFinish()
@@ -113,7 +129,7 @@ struct BreakOverlayView: View {
       HStack(spacing: 16) {
         Button("Snooze 5 min", action: onSnooze)
           .buttonStyle(PillButtonStyle())
-        Button("Skip", action: onSkip)
+        Button(optionHeld ? "Pause breaks" : "Skip", action: optionHeld ? onPause : onSkip)
           .buttonStyle(PillButtonStyle(prominent: true))
       }
 

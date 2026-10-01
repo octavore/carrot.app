@@ -231,6 +231,14 @@ final class BreakScheduler: ObservableObject {
     endBreak()
   }
 
+  /// Ends the current break and pauses breaks until the user resumes.
+  func skipAndPauseBreaks() {
+    skipBreak()
+    if !isPaused {
+      togglePause()
+    }
+  }
+
   func snoozeBreak() {
     guard isOnBreak else { return }
     isOnBreak = false
