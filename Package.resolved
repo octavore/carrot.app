@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/octavore/sunshine.git",
       "state" : {
-        "revision" : "7c5025af95e600c16020f603a471edf69fa7e061",
-        "version" : "0.2.0"
+        "revision" : "02a1a1bd5c853b4aba3ef5c48b604538a48dab9c",
+        "version" : "0.4.1"
       }
     }
   ],
