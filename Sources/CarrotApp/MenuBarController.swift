@@ -83,6 +83,7 @@ final class MenuBarController: NSObject {
     resetCountdownMenuItem.target = self
     resetCountdownMenuItem.action = #selector(resetCountdown)
     menu.addItem(resetCountdownMenuItem)
+    menu.addItem(.separator())
 
     pauseMenuItem.target = self
     pauseMenuItem.action = #selector(togglePause)
