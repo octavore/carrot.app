@@ -154,7 +154,7 @@ struct BreakOverlayView: View {
       .foregroundStyle(.white)
 
       VStack(alignment: .leading, spacing: 1) {
-        Text(media.title ?? "Nothing playing")
+        Text(media.title ?? untitledLabel)
           .font(.system(size: 13, weight: .medium))
           .foregroundStyle(.white.opacity(media.title == nil ? 0.5 : 0.9))
         if let artist = media.artist, !artist.isEmpty {
@@ -169,6 +169,14 @@ struct BreakOverlayView: View {
     .padding(.vertical, 10)
     .frame(maxWidth: 320)
     .background(.white.opacity(0.1), in: Capsule())
+  }
+
+  /// Label for a track with no title, such as a web video whose page sets no
+  /// metadata: the playback state, plus the owning app when it is known.
+  private var untitledLabel: String {
+    let state = media.isPlaying ? "Playing" : "Paused"
+    guard let app = media.appName else { return state }
+    return "\(state) in \(app)"
   }
 
   private var finishedContent: some View {

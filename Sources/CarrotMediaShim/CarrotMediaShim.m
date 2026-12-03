@@ -11,6 +11,7 @@
 
 typedef void (*MRGetNowPlayingInfo)(dispatch_queue_t, void (^)(CFDictionaryRef));
 typedef void (*MRGetIsPlaying)(dispatch_queue_t, void (^)(Boolean));
+typedef void (*MRGetAppDisplayID)(dispatch_queue_t, void (^)(CFStringRef));
 typedef Boolean (*MRSendCommand)(int, CFDictionaryRef);
 typedef void (*MRRegisterForNotifications)(dispatch_queue_t);
 
@@ -58,6 +59,7 @@ static double envDouble(const char *name, double fallback) {
 @property(nonatomic, copy) NSString *title;
 @property(nonatomic, copy) NSString *artist;
 @property(nonatomic, copy) NSString *album;
+@property(nonatomic, copy) NSString *app;
 @end
 
 @implementation CarrotMediaState
@@ -68,7 +70,8 @@ static double envDouble(const char *name, double fallback) {
         return (BOOL)((a == nil && b == nil) || [a isEqualToString:b]);
     };
     return self.playing == other.playing && same(self.title, other.title)
-        && same(self.artist, other.artist) && same(self.album, other.album);
+        && same(self.artist, other.artist) && same(self.album, other.album)
+        && same(self.app, other.app);
 }
 
 - (NSString *)jsonLine {
@@ -77,6 +80,7 @@ static double envDouble(const char *name, double fallback) {
     if (self.title.length) payload[@"title"] = self.title;
     if (self.artist.length) payload[@"artist"] = self.artist;
     if (self.album.length) payload[@"album"] = self.album;
+    if (self.app.length) payload[@"app"] = self.app;
 
     NSData *data = [NSJSONSerialization dataWithJSONObject:payload options:0 error:NULL];
     if (!data) return @"{\"playing\":false}";
@@ -101,6 +105,9 @@ static CarrotMediaState *readState(void) {
     dispatch_semaphore_t infoDone = dispatch_semaphore_create(0);
     getInfo(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^(CFDictionaryRef raw) {
         NSDictionary *info = (__bridge NSDictionary *)raw;
+        if (getenv("CARROT_DEBUG")) {
+            fprintf(stderr, "carrot: info: %s\n", info.description.UTF8String);
+        }
         state.title = info[kTitle];
         state.artist = info[kArtist];
         state.album = info[kAlbum];
@@ -114,6 +121,19 @@ static CarrotMediaState *readState(void) {
         dispatch_semaphore_signal(playingDone);
     });
     dispatch_semaphore_wait(playingDone, timeout);
+
+    // The owning app is optional: the overlay only uses it to label a track
+    // that has no title, so a missing symbol is not an error.
+    MRGetAppDisplayID getAppID =
+        (MRGetAppDisplayID)mediaRemoteSymbol("MRMediaRemoteGetNowPlayingApplicationDisplayID");
+    if (getAppID) {
+        dispatch_semaphore_t appDone = dispatch_semaphore_create(0);
+        getAppID(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^(CFStringRef appID) {
+            state.app = (__bridge NSString *)appID;
+            dispatch_semaphore_signal(appDone);
+        });
+        dispatch_semaphore_wait(appDone, timeout);
+    }
 
     return state;
 }

@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 
@@ -55,6 +56,22 @@ final class MediaController: ObservableObject {
     var title: String?
     var artist: String?
     var album: String?
+    var app: String?
+  }
+
+  /// Display name of the app that owns the session, for labelling a track that
+  /// has no title. Nil when the helper can't report the app or it isn't installed.
+  @Published private(set) var appName: String?
+
+  private static func displayName(forBundleID bundleID: String?) -> String? {
+    // Web media is reported by WebKit's shared helper processes, such as
+    // com.apple.WebKit.GPU, not by the browser that owns the page.
+    if let bundleID, bundleID.hasPrefix("com.apple.WebKit.") { return "a web page" }
+    guard let bundleID,
+      let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID)
+    else { return nil }
+    return FileManager.default.displayName(atPath: url.path)
+      .replacingOccurrences(of: ".app", with: "")
   }
 
   // MARK: - Bundled helper paths
@@ -149,6 +166,7 @@ final class MediaController: ObservableObject {
     isPlaying = false
     title = nil
     artist = nil
+    appName = nil
   }
 
   /// Accumulates helper output and hands back whole lines. `readabilityHandler`
@@ -196,6 +214,7 @@ final class MediaController: ObservableObject {
     isPlaying = payload.playing
     title = payload.title
     artist = payload.artist
+    appName = Self.displayName(forBundleID: payload.app)
     if payload.playing { sawPlaybackThisBreak = true }
 
     // The first report after a break starts is what the auto-pause decision
