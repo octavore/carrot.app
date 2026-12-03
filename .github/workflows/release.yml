@@ -16,7 +16,7 @@ jobs:
 
       - name: Crumble release
         id: crumble
-        uses: octavore/crumble-release-action@v1
+        uses: octavore/crumble-release-action@v2
         with:
           crumble-version: 'v0.9.0'
           apple-api-key-contents: ${{ secrets.APPLE_API_KEY_CONTENTS }}
