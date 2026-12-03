@@ -2,7 +2,7 @@
 
 # Carrot
 
-A menu bar app that reminds you to look away from your computer, built with [strudel](https://github.com/octavore/strudel).
+A menu bar app that reminds you to look away from your computer, built with [crumble](https://github.com/octavore/crumble).
 
 ## Features
 
@@ -21,12 +21,12 @@ Download the latest build from the [releases page](https://github.com/octavore/c
 
 ## Developing
 
-You will need [strudel](https://github.com/octavore/strudel) and Xcode.
+You will need [crumble](https://github.com/octavore/crumble) and Xcode.
 
 ```
-strudel build [--unsigned]  # build the app
-strudel build --install     # build and install to /Applications
-strudel run                 # build and launch
+crumble build [--unsigned]  # build the app
+crumble build --install     # build and install to /Applications
+crumble run                 # build and launch
 ```
 
 ## Acknowledgements

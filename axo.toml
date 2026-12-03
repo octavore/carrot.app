@@ -2,9 +2,13 @@ project_name = "carrot"
 
 [tasks]
 fmt = "swift format -i --recursive Sources/"
-install = "strudel build --install"
+install = "crumble build --install"
 relaunch = [
   ":install",
   "pkill -f /Applications/Carrot.app || true",
   "open /Applications/Carrot.app",
+]
+media-debug = [
+  "swift build -c release --product CarrotMediaShim",
+  "CARROT_DEBUG=1 /usr/bin/perl Resources/carrot-media.pl $PWD/.build/arm64-apple-macosx/release/libCarrotMediaShim.dylib get",
 ]
